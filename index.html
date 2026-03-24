@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuengirola Rugby Club — Asistencia</title>
+  <meta name="description" content="App de control de asistencia a entrenamientos para Fuengirola Rugby Club." />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="logo-fuengirola.png" />
+  <link rel="shortcut icon" type="image/png" href="logo-fuengirola.png" />
+  <meta name="theme-color" content="#00e676" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+  <!-- SheetJS para exportar Excel -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+
+<body>
+  <div class="app-wrapper">
+    <!-- Background orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- ══════════════════════════════════════════════
+         PANTALLA: LOGIN
+    ══════════════════════════════════════════════ -->
+    <div class="screen screen-auth" id="screen-login">
+      <div class="auth-card glass-card">
+        <div class="auth-header">
+          <div class="logo-badge auth-logo">
+            <img src="logo-fuengirola.png" alt="Fuengirola Rugby Club" class="logo-img" />
+          </div>
+          <h1 class="login-title">Fuengirola Rugby Club</h1>
+          <p class="login-subtitle">Control de Asistencia</p>
+        </div>
+
+        <div class="login-form">
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" placeholder="entrenador@fuengirolarc.com" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <div class="form-group remember-group">
+            <label class="remember-checkbox">
+              <input type="checkbox" id="remember-email" />
+              <span class="checkmark"></span>
+              Recordar email
+            </label>
+          </div>
+          <button class="action-btn btn-primary btn-block" id="login-btn">🔐 Iniciar Sesión</button>
+          <div class="login-error" id="login-error" hidden></div>
+        </div>
+
+        <div class="auth-footer">
+          <p>¿No tienes cuenta? <a href="#" id="go-register">Regístrate</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         PANTALLA: REGISTRO
+    ══════════════════════════════════════════════ -->
+    <div class="screen screen-auth" id="screen-register" hidden>
+      <div class="auth-card glass-card">
+        <div class="auth-header">
+          <div class="logo-badge auth-logo">
+            <img src="logo-fuengirola.png" alt="Fuengirola Rugby Club" class="logo-img" />
+          </div>
+          <h1 class="login-title">Crear Cuenta</h1>
+          <p class="login-subtitle">Fuengirola Rugby Club</p>
+        </div>
+
+        <div class="login-form">
+          <div class="form-group">
+            <label for="reg-name">Nombre completo</label>
+            <input type="text" id="reg-name" placeholder="Tu nombre" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" placeholder="tu@email.com" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Contraseña</label>
+            <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password2">Confirmar contraseña</label>
+            <input type="password" id="reg-password2" placeholder="Repite la contraseña" autocomplete="new-password" />
+          </div>
+          <button class="action-btn btn-primary btn-block" id="register-btn">✅ Crear Cuenta</button>
+          <div class="login-error" id="register-error" hidden></div>
+        </div>
+
+        <div class="auth-footer">
+          <p>¿Ya tienes cuenta? <a href="#" id="go-login">Iniciar sesión</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         PANTALLA: PENDIENTE DE APROBACIÓN
+    ══════════════════════════════════════════════ -->
+    <div class="screen screen-auth" id="screen-pending" hidden>
+      <div class="auth-card glass-card">
+        <div class="auth-header">
+          <div class="logo-badge auth-logo">
+            <img src="logo-fuengirola.png" alt="Fuengirola Rugby Club" class="logo-img" />
+          </div>
+          <h1 class="login-title">Cuenta Pendiente</h1>
+        </div>
+        <div class="pending-body">
+          <div class="pending-icon">⏳</div>
+          <p class="pending-text">Tu cuenta está pendiente de aprobación.</p>
+          <p class="pending-subtext">El administrador del club debe asignarte un equipo para que puedas acceder. Contacta con tu coordinador.</p>
+        </div>
+        <div class="modal-actions" style="justify-content:center; margin-top:24px;">
+          <button class="action-btn btn-secondary" id="pending-logout-btn">🚪 Cerrar Sesión</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         PANTALLA: SELECCIÓN DE EQUIPO
+    ══════════════════════════════════════════════ -->
+    <div class="screen" id="screen-teams" hidden>
+      <!-- Header -->
+      <header class="app-header glass-card">
+        <div class="header-left">
+          <div class="logo-badge">
+            <img src="logo-fuengirola.png" alt="Fuengirola Rugby Club" class="logo-img" />
+          </div>
+          <div class="header-info">
+            <h1 class="app-title">Fuengirola Rugby Club</h1>
+            <p class="header-welcome" id="header-welcome">Bienvenido</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <button class="action-btn btn-admin" id="admin-btn" hidden>⚙️ Admin</button>
+          <button class="logout-btn" id="teams-logout-btn" title="Cerrar sesión">
+            <span class="logout-icon">🚪</span>
+            <span class="logout-text">Salir</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Subtítulo -->
+      <div class="teams-subtitle glass-card">
+        <h2 class="teams-heading">Selecciona tu Equipo</h2>
+        <p class="teams-subheading" id="teams-subheading">Elige el equipo para registrar asistencia</p>
+      </div>
+
+      <!-- Grid de equipos -->
+      <div class="team-grid" id="team-grid">
+        <!-- Cards inyectadas por JS -->
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         PANTALLA: ASISTENCIA (tracker)
+    ══════════════════════════════════════════════ -->
+    <div class="screen" id="screen-attendance" hidden>
+
+      <!-- Header -->
+      <header class="app-header glass-card">
+        <div class="header-left">
+          <button class="back-btn" id="back-to-teams" title="Volver a equipos">‹ Equipos</button>
+          <div class="header-info">
+            <h1 class="app-title" id="attendance-team-title">Equipo</h1>
+            <div class="session-badge" id="session-badge">
+              <span class="session-dot" id="session-dot"></span>
+              <span id="session-label">Detectando sesión…</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-center">
+          <span class="header-center-text">Asistencia a Entrenamientos</span>
+        </div>
+        <div class="header-right">
+          <div class="date-controls">
+            <button class="date-btn" id="prev-day" aria-label="Día anterior">‹</button>
+            <div class="date-display">
+              <span class="date-label">Fecha</span>
+              <input type="date" id="date-picker" class="date-input" aria-label="Seleccionar fecha" />
+            </div>
+            <button class="date-btn" id="next-day" aria-label="Día siguiente">›</button>
+          </div>
+          <button class="today-btn" id="today-btn" aria-label="Hoy">Hoy</button>
+          <button class="logout-btn" id="attendance-logout-btn" title="Cerrar sesión">
+            <span class="logout-icon">🚪</span>
+            <span class="logout-text">Salir</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Barra de stats -->
+      <section class="stats-bar glass-card" aria-label="Resumen de asistencia">
+        <div class="stat-item" id="stat-present">
+          <span class="stat-value" id="count-present">0</span>
+          <span class="stat-label">Presente</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item" id="stat-sick">
+          <span class="stat-value" id="count-sick">0</span>
+          <span class="stat-label">Les-Presente</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item" id="stat-injured">
+          <span class="stat-value" id="count-injured">0</span>
+          <span class="stat-label">Les-Ausente</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item" id="stat-travel">
+          <span class="stat-value" id="count-travel">0</span>
+          <span class="stat-label">Viaje</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item" id="stat-study">
+          <span class="stat-value" id="count-study">0</span>
+          <span class="stat-label">Estudio</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item" id="stat-unknown">
+          <span class="stat-value" id="count-unknown">0</span>
+          <span class="stat-label">Llegada-Tarde</span>
+        </div>
+      </section>
+
+      <!-- Toolbar -->
+      <div class="toolbar glass-card">
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Buscar jugador…" class="search-input" aria-label="Buscar jugadores" />
+          <button id="search-clear" class="search-clear" aria-label="Limpiar búsqueda" style="display:none">✕</button>
+        </div>
+
+        <div class="filter-chips" id="filter-chips">
+          <button class="filter-chip active" data-filter="all">
+            <span class="chip-icon">👥</span> Todos
+          </button>
+          <button class="filter-chip" data-filter="present">
+            <span class="chip-icon">✅</span> Presentes
+          </button>
+          <button class="filter-chip" data-filter="sick">
+            <span class="chip-icon">🤕</span> Les-Pres
+          </button>
+          <button class="filter-chip" data-filter="injured">
+            <span class="chip-icon">🤕</span> Les-Aus
+          </button>
+          <button class="filter-chip" data-filter="travel">
+            <span class="chip-icon">✈️</span> Viaje
+          </button>
+          <button class="filter-chip" data-filter="study">
+            <span class="chip-icon">📚</span> Estudio
+          </button>
+          <button class="filter-chip" data-filter="unknown">
+            <span class="chip-icon">❓</span> Llegada-Tarde
+          </button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button class="action-btn btn-primary" id="mark-all-present">✔ Todos Presentes</button>
+          <button class="action-btn btn-secondary" id="reset-all">↺ Reset</button>
+          <button class="action-btn btn-accent" id="add-player-btn">+ Jugador</button>
+          <button class="action-btn btn-stats" id="stats-btn">📈 Stats</button>
+          <button class="action-btn btn-export" id="export-excel-btn">📊 Excel</button>
+          <button class="action-btn btn-print" id="print-btn">🖨️ Imprimir</button>
+        </div>
+      </div>
+
+      <!-- Tabla de jugadores -->
+      <main class="table-container glass-card" aria-label="Lista de asistencia">
+        <table class="player-table" id="player-table" role="grid">
+          <thead>
+            <tr>
+              <th class="col-num">#</th>
+              <th class="col-name" scope="col">Jugador</th>
+              <th class="col-status" scope="col"><span class="status-legend" data-status="present" title="Presente">✅</span> Presente</th>
+              <th class="col-status" scope="col"><span class="status-legend" data-status="sick">🤕</span> <span class="th-sick">Lesionado-<br>Presente</span></th>
+              <th class="col-status" scope="col"><span class="status-legend" data-status="injured">🤕</span> Lesionado-<br>Ausente</th>
+              <th class="col-status" scope="col"><span class="status-legend" data-status="travel">✈️</span> Viaje</th>
+              <th class="col-status" scope="col"><span class="status-legend" data-status="study">📚</span> Estudio</th>
+              <th class="col-status" scope="col"><span class="status-legend" data-status="unknown">❓</span> Llegada-Tarde</th>
+              <th class="col-actions" scope="col"></th>
+            </tr>
+          </thead>
+          <tbody id="player-tbody"></tbody>
+        </table>
+        <div class="empty-state" id="empty-state" hidden>
+          <span class="empty-icon">🏉</span>
+          <p>No hay jugadores. ¡Añade el primero!</p>
+        </div>
+      </main>
+
+      <!-- Modal: Añadir jugador -->
+      <div class="modal-overlay" id="modal-overlay" hidden aria-modal="true" role="dialog">
+        <div class="modal glass-card">
+          <h2 class="modal-title" id="modal-title">Añadir Jugador</h2>
+          <div class="form-group">
+            <label for="new-player-name">Nombre</label>
+            <input type="text" id="new-player-name" placeholder="Ej: Juan García" autocomplete="off" />
+          </div>
+          <div class="modal-actions">
+            <button class="action-btn btn-secondary" id="modal-cancel">Cancelar</button>
+            <button class="action-btn btn-primary" id="modal-confirm">Añadir</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Estadísticas -->
+      <div class="modal-overlay" id="stats-modal-overlay" hidden aria-modal="true" role="dialog">
+        <div class="modal modal-large glass-card">
+          <div class="modal-header">
+            <h2 class="modal-title">📈 Estadísticas de Asistencia</h2>
+            <button class="modal-close-btn" id="stats-modal-close" aria-label="Cerrar">✕</button>
+          </div>
+          <div class="stats-content" id="stats-content"></div>
+          <div class="modal-actions">
+            <button class="action-btn btn-export" id="export-stats-excel">📊 Exportar Stats a Excel</button>
+            <button class="action-btn btn-secondary" id="stats-modal-cancel">Cerrar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Selección de fechas para Excel -->
+      <div class="modal-overlay" id="date-selection-modal" hidden aria-modal="true" role="dialog">
+        <div class="modal modal-medium glass-card">
+          <div class="modal-header">
+            <h2 class="modal-title">📅 Seleccionar Fechas para Exportar</h2>
+            <button class="modal-close-btn" id="date-selection-close" aria-label="Cerrar">✕</button>
+          </div>
+          <div class="date-selection-content">
+            <p class="date-selection-description">Selecciona las fechas que deseas incluir en el archivo Excel:</p>
+            <div class="date-selection-list" id="date-selection-list"></div>
+          </div>
+          <div class="modal-actions">
+            <button class="action-btn btn-secondary" id="date-selection-cancel">Cancelar</button>
+            <button class="action-btn btn-primary" id="date-selection-confirm">📊 Exportar Seleccionadas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="app-footer">
+        <span id="footer-team-label">Fuengirola RC</span>
+        <span id="last-saved"></span>
+        <span id="sync-status" class="sync-status"></span>
+      </footer>
+
+    </div><!-- /screen-attendance -->
+
+    <!-- ══════════════════════════════════════════════
+         PANTALLA: PANEL DE ADMINISTRACIÓN
+    ══════════════════════════════════════════════ -->
+    <div class="screen" id="screen-admin" hidden>
+
+      <!-- Header admin -->
+      <header class="app-header glass-card">
+        <div class="header-left">
+          <button class="back-btn" id="back-from-admin" title="Volver a equipos">‹ Equipos</button>
+          <div class="header-info">
+            <h1 class="app-title">Panel de Administración</h1>
+            <p class="header-welcome">Fuengirola Rugby Club</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <button class="logout-btn" id="admin-logout-btn" title="Cerrar sesión">
+            <span class="logout-icon">🚪</span>
+            <span class="logout-text">Salir</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Tabs -->
+      <div class="admin-tabs glass-card">
+        <button class="admin-tab active" data-tab="coaches">👥 Entrenadores</button>
+        <button class="admin-tab" data-tab="teams">🏉 Equipos</button>
+      </div>
+
+      <!-- Tab: Entrenadores -->
+      <div class="admin-panel glass-card" id="tab-coaches">
+        <div class="admin-panel-header">
+          <h2 class="admin-section-title">Gestión de Entrenadores</h2>
+          <p class="admin-section-subtitle">Aprueba cuentas, asigna roles y equipos a cada entrenador.</p>
+        </div>
+        <div id="users-list">
+          <div class="admin-loading">Cargando usuarios…</div>
+        </div>
+      </div>
+
+      <!-- Tab: Equipos -->
+      <div class="admin-panel glass-card" id="tab-teams" hidden>
+        <div class="admin-panel-header">
+          <h2 class="admin-section-title">Resumen de Equipos</h2>
+          <p class="admin-section-subtitle">Vista general de todos los equipos del club.</p>
+        </div>
+        <div class="admin-teams-grid" id="admin-teams-grid">
+          <!-- Cards inyectadas por JS -->
+        </div>
+      </div>
+
+    </div><!-- /screen-admin -->
+
+    <!-- Modal: Editar usuario (Admin) -->
+    <div class="modal-overlay" id="edit-user-modal" hidden aria-modal="true" role="dialog">
+      <div class="modal modal-medium glass-card">
+        <div class="modal-header">
+          <h2 class="modal-title">✏️ Editar Entrenador</h2>
+          <button class="modal-close-btn" id="edit-user-close" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="edit-user-content">
+          <div class="form-group">
+            <label>Nombre</label>
+            <p id="edit-user-name" style="color:var(--text-primary); padding: 8px 0; font-weight:600;"></p>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <p id="edit-user-email" style="color:var(--text-secondary); padding: 8px 0;"></p>
+          </div>
+          <div class="form-group">
+            <label for="edit-user-role">Rol</label>
+            <select id="edit-user-role">
+              <option value="pending">Pendiente</option>
+              <option value="coach">Entrenador</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <div class="form-group" id="edit-teams-group">
+            <label>Equipos asignados</label>
+            <div class="teams-checkboxes" id="teams-checkboxes">
+              <!-- Checkboxes inyectados por JS -->
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="action-btn btn-secondary" id="edit-user-cancel">Cancelar</button>
+          <button class="action-btn btn-primary" id="edit-user-save">Guardar Cambios</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  </div><!-- /app-wrapper -->
+
+  <!-- Print styles -->
+  <style media="print">
+    @page { margin: 1cm; }
+    body { background: white !important; }
+    .bg-orb, .toolbar, .app-footer, .btn-delete, .header-right,
+    .toolbar-actions, .search-wrapper, .date-controls, .today-btn,
+    .back-btn { display: none !important; }
+    .glass-card { background: white !important; border: 1px solid #ccc !important;
+                  box-shadow: none !important; backdrop-filter: none !important; }
+    .app-header { padding: 10px !important; border-bottom: 2px solid #333; }
+    .header-left { margin-bottom: 10px; }
+    .header-center { display: block !important; }
+    .header-center-text { font-size: 14pt !important; font-weight: bold !important; color: #000 !important; }
+    .stats-bar { border: 1px solid #ddd; margin: 10px 0; page-break-inside: avoid; }
+    .stat-value { color: #000 !important; }
+    .stat-label { color: #666 !important; }
+    .player-table { font-size: 10pt; }
+    .player-table th { color: #000 !important; border: 1px solid #999 !important; }
+    .player-table th, .player-table td { padding: 6px !important; border: 1px solid #ddd; }
+    .status-radio { width: 16px !important; height: 16px !important; }
+    .player-name { color: #000 !important; }
+  </style>
+
+  <script src="app.js"></script>
+</body>
+</html>
