@@ -61,7 +61,6 @@ let selectedTeam   = null;  // { id, name, color }
 let roster         = [];
 let records        = {};
 let currentDate    = todayStr();
-let currentFilter  = 'all';
 let teamCounts     = {};    // { teamId: playerCount }
 let editingUid     = null;  // UID del usuario que se está editando en admin
 
@@ -337,7 +336,7 @@ async function enterTeam(teamId) {
   roster = [];
   records = {};
   currentDate = todayStr();
-  currentFilter = 'all';
+
 
   // Actualizar título
   const titleEl = document.getElementById('attendance-team-title');
@@ -501,8 +500,7 @@ function renderTable(dateStr, filter = '') {
   const query = filter.trim().toLowerCase();
   const visible = roster.filter(p => {
     const matchesName = p.name.toLowerCase().includes(query);
-    if (currentFilter === 'all') return matchesName;
-    return matchesName && getStatusForDate(dateStr, p.id) === currentFilter;
+    return matchesName;
   });
 
   if (visible.length === 0) {
@@ -1033,15 +1031,6 @@ document.addEventListener('DOMContentLoaded', () => {
     searchClear.style.display = 'none';
     renderTable(currentDate, '');
     searchInput.focus();
-  });
-
-  // Filter chips
-  document.getElementById('filter-chips').addEventListener('click', e => {
-    const chip = e.target.closest('.filter-chip');
-    if (!chip) return;
-    currentFilter = chip.dataset.filter;
-    document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
-    renderTable(currentDate, currentSearch());
   });
 
   // Table events
