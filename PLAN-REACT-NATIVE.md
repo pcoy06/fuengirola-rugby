@@ -2,7 +2,8 @@
 ## Fuengirola Rugby Club — App de Asistencia
 
 **Fecha de planificación:** 25 de marzo de 2026
-**Estado:** Pendiente de inicio
+**Última actualización:** 25 de marzo de 2026
+**Estado:** ✅ Fase 1-4 completadas — Proyecto creado y funcional
 **App actual:** https://fuengirola-rugby.netlify.app
 **Firebase:** rugby-attendance-509fc
 
@@ -447,13 +448,87 @@ Durante toda la fase de desarrollo y testing con otros clubes, **no hace falta p
 
 ## Carpeta del proyecto nuevo
 
-El proyecto React Native se creará en una carpeta separada para no tocar la app web actual:
-
 ```
 c:\Users\Usuario\Desktop\fuengirola-rugby-rn\
 ```
 
 La app web actual en `c:\Users\Usuario\Desktop\Fuengirola-Rugby\` sigue funcionando en Netlify durante todo el desarrollo.
+
+---
+
+## Estado actual del proyecto React Native
+
+### ✅ Completado (25 marzo 2026)
+
+**39 archivos TypeScript creados y compilando sin errores.**
+
+```
+src/
+├── config/
+│   ├── firebase.ts       ✅ Firebase modular SDK v10
+│   └── constants.ts      ✅ TEAMS, STATUSES, SESSION schedule
+├── types/index.ts        ✅ Todos los tipos
+├── utils/
+│   ├── firebasePaths.ts  ✅ Rutas centralizadas
+│   ├── dateUtils.ts      ✅ todayStr, formatDate, shiftDate
+│   ├── statsUtils.ts     ✅ computeStatusCounts, computePlayerStats
+│   └── errorMessages.ts  ✅ Mensajes de error en español
+├── services/
+│   ├── auth.service.ts       ✅ signIn, signUp, signOut, resetPassword
+│   ├── user.service.ts       ✅ loadProfile (primer usuario=admin), updateUser
+│   ├── players.service.ts    ✅ addPlayer, deletePlayer, subscribeToPlayers
+│   ├── attendance.service.ts ✅ loadAttendance, saveAttendanceRecord
+│   └── export.service.ts     ✅ exportAttendance, exportStats (xlsx + share)
+├── store/
+│   ├── useAuthStore.ts       ✅ Zustand: user, profile, isReady
+│   ├── useAttendanceStore.ts ✅ Zustand: roster, records, date, search
+│   └── useAdminStore.ts      ✅ Zustand: allUsers, editingUid
+├── hooks/
+│   ├── useSessionDetect.ts   ✅ Detección sesión entrenamiento
+│   └── useToast.ts           ✅ Toast context provider
+├── components/
+│   ├── common/LoadingOverlay.tsx  ✅
+│   ├── common/Toast.tsx           ✅
+│   ├── teams/TeamCard.tsx         ✅
+│   ├── attendance/PlayerRow.tsx   ✅ Con 6 StatusButtons táctiles
+│   ├── attendance/StatusButton.tsx ✅
+│   ├── attendance/StatsBar.tsx    ✅
+│   ├── attendance/DateNavigator.tsx ✅ Con DateTimePicker nativo
+│   ├── attendance/SessionBadge.tsx  ✅
+│   └── admin/UserRow.tsx          ✅
+├── navigation/
+│   ├── RootNavigator.tsx ✅ Auth gate + loading state
+│   ├── AuthStack.tsx     ✅ Login / Register / Pending
+│   └── AppStack.tsx      ✅ Teams / Attendance / Stats / Admin / EditCoach
+└── screens/
+    ├── auth/LoginScreen.tsx      ✅ Con "¿Olvidaste contraseña?"
+    ├── auth/RegisterScreen.tsx   ✅
+    ├── auth/PendingScreen.tsx    ✅
+    ├── TeamsScreen.tsx           ✅ Grid 2 columnas
+    ├── AttendanceScreen.tsx      ✅ Lista con PlayerRow + tiempo real
+    ├── StatsScreen.tsx           ✅ Stats por jugador + export Excel
+    └── admin/
+        ├── AdminScreen.tsx       ✅ Tabs Entrenadores / Equipos
+        ├── CoachesTab.tsx        ✅ Lista de usuarios
+        ├── TeamsTab.tsx          ✅ Grid de equipos
+        └── EditCoachScreen.tsx   ✅ Asignar rol + equipos
+```
+
+### Cómo arrancar el proyecto
+
+1. Instalar **Expo Go** en el móvil (App Store o Google Play)
+2. Abrir terminal en `c:\Users\Usuario\Desktop\fuengirola-rugby-rn\`
+3. Ejecutar: `npx expo start`
+4. Escanear el QR con la cámara del móvil (iOS) o con Expo Go (Android)
+
+### Próximos pasos (Fase 5)
+
+- [ ] Testing en dispositivo físico — verificar cada pantalla
+- [ ] Corregir bugs que aparezcan en el testing
+- [ ] Script de migración de usuarios Firebase (estructura multi-club)
+- [ ] Actualizar reglas de seguridad Firebase
+- [ ] Añadir icono y splash screen real del club
+- [ ] Testing con entrenadores de Fuengirola RC
 
 ---
 
