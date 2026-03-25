@@ -160,6 +160,25 @@ function routeAfterLogin() {
   showScreen('screen-teams');
 }
 
+async function handleForgotPassword() {
+  const email = document.getElementById('login-email').value.trim();
+  const errorEl = document.getElementById('login-error');
+
+  if (!email) {
+    showLoginError(errorEl, 'Introduce tu email y pulsa "¿Olvidaste tu contraseña?"');
+    return;
+  }
+
+  try {
+    await auth.sendPasswordResetEmail(email);
+    errorEl.hidden = false;
+    errorEl.style.color = 'var(--accent-green)';
+    errorEl.textContent = '✅ Email enviado. Revisa tu bandeja de entrada.';
+  } catch (err) {
+    showLoginError(errorEl, getAuthErrorMessage(err.code));
+  }
+}
+
 async function handleLogin() {
   const email = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
@@ -965,6 +984,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('login-btn').addEventListener('click', handleLogin);
   document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
   document.getElementById('go-register').addEventListener('click', e => { e.preventDefault(); showScreen('screen-register'); });
+  document.getElementById('forgot-password').addEventListener('click', e => { e.preventDefault(); handleForgotPassword(); });
   document.getElementById('go-login').addEventListener('click', e => { e.preventDefault(); showScreen('screen-login'); });
   document.getElementById('register-btn').addEventListener('click', handleRegister);
   document.getElementById('pending-logout-btn').addEventListener('click', handleLogout);

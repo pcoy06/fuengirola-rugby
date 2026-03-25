@@ -172,6 +172,9 @@ body {
 }
 .auth-footer a { color: var(--accent-green); text-decoration: none; font-weight: 600; }
 .auth-footer a:hover { text-decoration: underline; }
+.forgot-password-link { text-align: center; margin-top: 10px; }
+.forgot-password-link a { color: var(--text-secondary); font-size: .85rem; text-decoration: none; }
+.forgot-password-link a:hover { color: var(--accent-green); text-decoration: underline; }
 
 /* ---------- Pending Screen ---------- */
 .pending-body { padding: 24px 0; }
