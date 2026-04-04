@@ -54,7 +54,10 @@
           </div>
           <div class="form-group">
             <label for="login-password">Contraseña</label>
-            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+            <div class="password-wrapper">
+              <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+              <button type="button" class="toggle-password" data-target="login-password" tabindex="-1">👁️</button>
+            </div>
           </div>
           <div class="form-group remember-group">
             <label class="remember-checkbox">
@@ -98,11 +101,17 @@
           </div>
           <div class="form-group">
             <label for="reg-password">Contraseña</label>
-            <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+            <div class="password-wrapper">
+              <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+              <button type="button" class="toggle-password" data-target="reg-password" tabindex="-1">👁️</button>
+            </div>
           </div>
           <div class="form-group">
             <label for="reg-password2">Confirmar contraseña</label>
-            <input type="password" id="reg-password2" placeholder="Repite la contraseña" autocomplete="new-password" />
+            <div class="password-wrapper">
+              <input type="password" id="reg-password2" placeholder="Repite la contraseña" autocomplete="new-password" />
+              <button type="button" class="toggle-password" data-target="reg-password2" tabindex="-1">👁️</button>
+            </div>
           </div>
           <button class="action-btn btn-primary btn-block" id="register-btn">✅ Crear Cuenta</button>
           <div class="login-error" id="register-error" hidden></div>
